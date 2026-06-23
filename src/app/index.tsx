@@ -1,98 +1,97 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Button } from '@/components/common';
+import { TaskCard } from '@/components/common/Card';
+import { Input } from '@/components/common/Input';
+import { TaskStatusDropdown } from '@/components/common/TaskStatusDropdown';
+import { useTask } from '@/context/TasksContext';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
 export default function HomeScreen() {
+  const {
+    filteredTasks,
+    isSearchTask,
+    status,
+    handleCompleteTask,
+    handleDeleteTask,
+    handleSearchTask,
+    handleFilterTasks,
+  } = useTask();
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.text}>Todos</Text>
+      </View>
+      <View style={{ paddingTop: 10 }}>
+        <Input
+          label=""
+          placeholder="Search Task"
+          value={isSearchTask}
+          onChangeText={text => handleSearchTask(text)}
+          style={{ flex: 1 }}
+        />
+        <TaskStatusDropdown
+          label=""
+          value={status as any}
+          onChange={value => handleFilterTasks(value)}
+          isDisplayAll={true}
+        />
+      </View>
+      <View style={styles.tasksContainer}>
+        {filteredTasks?.length > 0 ? (
+          <FlatList
+            data={filteredTasks}
+            keyExtractor={item => item?.id}
+            renderItem={task => (
+              <TaskCard
+                id={task.item.id}
+                title={task.item.title}
+                description={task.item.description}
+                status={task?.item?.status}
+                createdDate={task.item.created_date}
+                onDelete={() => handleDeleteTask(task.item.id)}
+                onToggleDone={() => handleCompleteTask(task.item.id)}
+              />
+            )}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        ) : (
+          <Text style={styles.emptyTasksTitle}>You have no tasks yet.</Text>
+        )}
+      </View>
+      <View style={styles.button}>
+        <Button />
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: '#fefcfb',
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    padding: 25,
   },
-  safeArea: {
+  header: {
+    paddingTop: 25,
+  },
+  text: {
+    fontSize: 50,
+    fontWeight: 'bold',
+  },
+  tasksContainer: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    paddingTop: 30,
+    paddingBottom: 30,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  button: {
+    position: 'absolute',
+    bottom: 50,
+    right: 25,
   },
-  title: {
+  emptyTasksTitle: {
+    color: '#000',
+    fontSize: 30,
+    paddingTop: 200,
     textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
   },
 });
