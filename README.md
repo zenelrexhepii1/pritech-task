@@ -1,3 +1,16 @@
+# Features Implemented
+
+- HomeScreen: Displays all tasks.
+- HomeScreen: Search tasks by title.
+- HomeScreen: Filter task by status.
+- HomeScreen: Tasks can be marked as completed or not-completed.
+- HomeScreen: Tasks can be deleted
+- HomeScreen: can view the details of a single task
+- CreateScreen: Create a new task
+- CreateScreen: inputs with validations title and description
+- CreateScreen: with status completed or not completed
+- All tasks are stored locally on the device.
+
 # Welcome to your Expo app 👋
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
